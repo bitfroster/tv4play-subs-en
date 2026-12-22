@@ -39,8 +39,25 @@ const SubText = (() => {
     return parts.every(Boolean) ? parts : lengths.map(() => text.trim());
   }
 
-  const wrap = (line) =>
-    line.length > MAX_LINE ? cut(line, line.length / 2).filter(Boolean).join('\n') : line;
+  // Fill lines up to width; only a single word longer than that can exceed it.
+  function fill(words, width) {
+    const lines = [];
+    for (const word of words) {
+      const longer = lines.length ? `${lines.at(-1)} ${word}` : word;
+      if (lines.length && longer.length <= width) lines[lines.length - 1] = longer;
+      else lines.push(word);
+    }
+    return lines;
+  }
+
+  // As few lines as fit in MAX_LINE, made as even in length as possible.
+  function wrap(text) {
+    const words = text.split(/\s+/).filter(Boolean);
+    const count = fill(words, MAX_LINE).length;
+    let width = Math.min(MAX_LINE, Math.ceil(text.length / Math.max(count, 1)));
+    while (width < MAX_LINE && fill(words, width).length > count) width++;
+    return fill(words, width).join('\n');
+  }
 
   // Does the sentence in subtitle a carry on in subtitle b?
   function continues(a, b) {

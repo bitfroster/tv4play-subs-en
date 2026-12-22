@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TV4 Play: English subtitles",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Translates Swedish subtitles on TV4 Play to English, on-device.",
   "minimum_chrome_version": "138",
   "permissions": ["storage"],

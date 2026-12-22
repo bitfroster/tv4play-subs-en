@@ -34,7 +34,19 @@ test('splits English without losing words or leaving a subtitle empty', () => {
   assert.deepEqual(splitLike('Leadership.', [5, 5]), ['Leadership.', 'Leadership.']);
 });
 
-test('wraps only long lines', () => {
+test('wraps long text into even lines that never exceed 42 characters', () => {
   assert.equal(wrap('Short line.'), 'Short line.');
-  assert.equal(wrap('This English line is clearly longer than forty-two characters.').split('\n').length, 2);
+  assert.equal(wrap(''), '');
+  const texts = [
+    'This English line is clearly longer than forty-two characters.',
+    'Well, if we do not leave right now then the whole company will be stuck out here in the forest until the morning.',
+    'Yes, but the commander has already told everyone that nobody is allowed to leave before the exercise is over, no matter what.',
+  ];
+  for (const text of texts) {
+    const lines = wrap(text).split('\n');
+    assert.equal(lines.join(' '), text);
+    assert.ok(lines.every((l) => l.length <= 42), lines.join(' | '));
+    assert.ok(lines.length <= Math.ceil(text.length / 42) + 1);
+  }
+  assert.equal(wrap(texts[0]).split('\n').length, 2);
 });
